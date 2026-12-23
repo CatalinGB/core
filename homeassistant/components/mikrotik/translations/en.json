@@ -1,0 +1,175 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Device is already configured"
+        },
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "default_trust_store_error": "Home Assistant's default CA bundle could not be loaded.",
+            "invalid_auth": "Invalid authentication",
+            "invalid_ca": "The CA certificate could not be loaded. Check the path and that the file contains a PEM certificate.",
+            "invalid_certificate": "The TLS certificate of the router could not be verified. Use the hostname that the certificate is issued for, or install a certificate from a trusted certificate authority.",
+            "name_exists": "Name exists",
+            "ssl_ca_requires_ssl": "The CA certificate requires SSL to be enabled."
+        },
+        "step": {
+            "reauth_confirm": {
+                "data": {
+                    "password": "Password"
+                },
+                "data_description": {
+                    "password": "The password for your Mikrotik device."
+                },
+                "description": "The password for {username} is invalid.",
+                "title": "Authentication expired for {name}"
+            },
+            "reconfigure": {
+                "data": {
+                    "host": "Host",
+                    "password": "Password",
+                    "port": "Port",
+                    "ssl_ca": "CA certificate",
+                    "username": "Username",
+                    "verify_ssl": "Uses an SSL certificate"
+                },
+                "data_description": {
+                    "host": "The hostname or IP address of your Mikrotik router.",
+                    "password": "The password for your Mikrotik router.",
+                    "port": "The port of your Mikrotik router.",
+                    "ssl_ca": "Path to a CA certificate bundle to trust in addition to Home Assistant's default trust store, relative to the configuration directory or absolute. Leave empty to trust only the default trust store.",
+                    "username": "The username for your Mikrotik router.",
+                    "verify_ssl": "Verify SSL certificate of your Mikrotik router."
+                },
+                "title": "Set up Mikrotik Router"
+            },
+            "user": {
+                "data": {
+                    "host": "Host",
+                    "name": "Name",
+                    "password": "Password",
+                    "port": "Port",
+                    "ssl_ca": "CA certificate",
+                    "username": "Username",
+                    "verify_ssl": "Uses an SSL certificate"
+                },
+                "data_description": {
+                    "host": "The hostname or IP address of your Mikrotik router.",
+                    "name": "The name of your Mikrotik router.",
+                    "password": "The password for your Mikrotik router.",
+                    "port": "The port of your Mikrotik router.",
+                    "ssl_ca": "Path to a CA certificate bundle to trust in addition to Home Assistant's default trust store, relative to the configuration directory or absolute. Leave empty to trust only the default trust store.",
+                    "username": "The username for your Mikrotik router.",
+                    "verify_ssl": "Verify SSL certificate of your Mikrotik router."
+                },
+                "title": "Set up Mikrotik Router"
+            }
+        }
+    },
+    "entity": {
+        "button": {
+            "backup": {
+                "name": "Backup"
+            },
+            "shutdown": {
+                "name": "Shutdown"
+            }
+        },
+        "select": {
+            "poe_out": {
+                "name": "PoE (out)",
+                "state": {
+                    "auto_on": "On (automatic)",
+                    "forced_on": "On (forced)",
+                    "off": "Off"
+                }
+            }
+        },
+        "sensor": {
+            "board_temperature": {
+                "name": "Board temperature {index}"
+            },
+            "cpu_load": {
+                "name": "CPU usage"
+            },
+            "cpu_temperature": {
+                "name": "CPU temperature"
+            },
+            "disk_usage": {
+                "name": "Disk usage"
+            },
+            "fan_speed_with_index": {
+                "name": "Fan {index} speed"
+            },
+            "memory_usage": {
+                "name": "Memory usage"
+            },
+            "poe_out_consumption": {
+                "name": "PoE (out) consumption"
+            },
+            "psu_current": {
+                "name": "PSU {index} current"
+            },
+            "psu_voltage": {
+                "name": "PSU {index} voltage"
+            }
+        },
+        "switch": {
+            "ether": {
+                "name": "Ethernet"
+            },
+            "wlan": {
+                "name": "WLAN"
+            }
+        },
+        "update": {
+            "firmware_update": {
+                "name": "RouterOS"
+            },
+            "routerboard_update": {
+                "name": "RouterBOARD"
+            }
+        }
+    },
+    "exceptions": {
+        "cannot_connect": {
+            "message": "Error connecting: {error}"
+        },
+        "cannot_retrieve_data": {
+            "message": "Error retrieving data: {error}"
+        },
+        "default_trust_store_error": {
+            "message": "Home Assistant's default CA bundle could not be loaded."
+        },
+        "invalid_auth": {
+            "message": "Invalid authentication"
+        },
+        "invalid_ca": {
+            "message": "The CA certificate could not be loaded. Check the path and that the file contains a PEM certificate."
+        },
+        "invalid_certificate": {
+            "message": "The TLS certificate of the router could not be verified. Use the hostname that the certificate is issued for, or install a certificate from a trusted certificate authority."
+        },
+        "mikrotik_api_error": {
+            "message": "Mikrotik API error: {error}"
+        },
+        "ssl_ca_requires_ssl": {
+            "message": "The CA certificate requires SSL to be enabled."
+        }
+    },
+    "options": {
+        "step": {
+            "device_tracker": {
+                "data": {
+                    "arp_ping": "Enable ARP ping",
+                    "detection_time": "Consider home interval",
+                    "force_dhcp": "Force scanning using DHCP"
+                },
+                "data_description": {
+                    "arp_ping": "Enable ARP ping for device tracking. This will send an ARP request to the device to check if it is online.",
+                    "detection_time": "The time interval in seconds to consider a device as home after it was last seen.",
+                    "force_dhcp": "Force scanning using DHCP. This will use the DHCP leases to track devices."
+                }
+            }
+        }
+    }
+}

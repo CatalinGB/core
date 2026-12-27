@@ -124,8 +124,14 @@ def _issue_certificate(
 def issue_certificate(
     tmp_path: Path, prefix: str, ca: CertificateAuthority, hostname: str
 ) -> Path:
-    """Issue a certificate with a DNS subject alternative name."""
-    return _issue_certificate(tmp_path, prefix, ca, hostname, x509.DNSName(hostname))
+    """Issue a certificate for a hostname or IP address."""
+    try:
+        ip = ipaddress.ip_address(hostname)
+    except ValueError:
+        san: x509.GeneralName = x509.DNSName(hostname)
+    else:
+        san = x509.IPAddress(ip)
+    return _issue_certificate(tmp_path, prefix, ca, hostname, san)
 
 
 def issue_ip_certificate(

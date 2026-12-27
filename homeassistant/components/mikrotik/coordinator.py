@@ -8,13 +8,16 @@ import ssl
 from typing import Any, override
 
 import librouteros
-from librouteros.exceptions import ConnectionClosed
+from librouteros.exceptions import ConnectionClosed, LibRouterosError, ProtocolError
 from librouteros.login import plain as login_plain, token as login_token
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailedUnreachable,
+)
 from homeassistant.util import dt as dt_util
 from homeassistant.util.ssl import create_client_context
 
@@ -56,13 +59,39 @@ from .errors import (
     InvalidCA,
     InvalidCertificate,
     LoginError,
+    RouterOSError,
     SSLCARequiresSSL,
 )
-from .utils import calculate_uptime, mikrotik_config_entry_errors, percentage
+from .utils import (
+    calculate_uptime,
+    create_certificate_issue,
+    delete_certificate_issue,
+    mikrotik_config_entry_errors,
+    percentage,
+)
 
 type MikrotikConfigEntry = ConfigEntry[MikrotikDataUpdateCoordinator]
 
 CONNECTION_ERRORS = (ConnectionClosed, OSError, TimeoutError)
+_TRANSPORT_ERROR_MESSAGES = frozenset(
+    {
+        "no route to host",
+        "connection refused",
+        "timed out",
+        "connection reset by peer",
+        "[errno 110] connection timed out",
+        "[errno 111] connection refused",
+        "[errno 113] no route to host",
+        "errno 110",
+        "errno 111",
+        "errno 113",
+    }
+)
+
+
+def _is_transport_error(error: LibRouterosError) -> bool:
+    """Return whether a library error is a known transport failure."""
+    return str(error).strip().lower() in _TRANSPORT_ERROR_MESSAGES
 
 
 class MikrotikData:
@@ -475,7 +504,14 @@ class MikrotikDataUpdateCoordinator(DataUpdateCoordinator[None]):
     @override
     async def _async_update_data(self) -> None:
         """Update Mikrotik devices information."""
-        await self.hass.async_add_executor_job(self._mk_data.update_devices)
+        try:
+            await self.hass.async_add_executor_job(self._mk_data.update_devices)
+        except UpdateFailedUnreachable as err:
+            if err.translation_key == "invalid_certificate":
+                create_certificate_issue(self.hass, self.config_entry)
+            raise
+        else:
+            delete_certificate_issue(self.hass, self.config_entry)
 
 
 def get_api(entry: dict[str, Any], config_dir: str | None = None) -> librouteros.Api:
@@ -506,7 +542,7 @@ def get_api(entry: dict[str, Any], config_dir: str | None = None) -> librouteros
             ssl_context.wrap_socket, server_hostname=entry[CONF_HOST]
         )
 
-    _error: Exception | None = None
+    _error: LibRouterosError | None = None
     for method in (login_plain, login_token):
         try:
             kwargs["login_method"] = method
@@ -534,6 +570,8 @@ def get_api(entry: dict[str, Any], config_dir: str | None = None) -> librouteros
         LOGGER.debug("Mikrotik %s error: %s", entry[CONF_HOST], _error)
         if "invalid user name or password" in str(_error):
             raise LoginError from _error
+        if isinstance(_error, ProtocolError) or not _is_transport_error(_error):
+            raise RouterOSError from _error
         raise CannotConnect from _error
 
     LOGGER.debug("Connected to %s successfully", entry[CONF_HOST])

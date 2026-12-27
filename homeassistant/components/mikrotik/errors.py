@@ -11,6 +11,10 @@ class LoginError(HomeAssistantError):
     """Component got logged out."""
 
 
+class RouterOSError(CannotConnect):
+    """An unclassified RouterOS API error."""
+
+
 class InvalidCertificate(HomeAssistantError):
     """The router TLS certificate could not be verified."""
 
